@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCasa - Tu Universidad Gratuita en Casa</title>
+    <!-- Tailwind CSS para un diseño moderno, limpio y ultra optimizado -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .dark-mode {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .dark-card {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- SECCIÓN 1: PANTALLA DE REGISTRO / BIENVENIDA -->
+    <div id="welcome-screen" class="flex-grow flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full border border-slate-100 transition-all id="welcome-card"">
+            <div class="text-center mb-8">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-bold mx-auto mb-4 shadow-lg shadow-blue-200">
+                    🏠
+                </div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">EduCasa</h1>
+                <p class="text-slate-500 mt-2">Tu educación superior, gratuita y sin límites.</p>
+            </div>
+
+            <form id="registration-form" onsubmit="registerUser(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">¿Cómo te llamas?</label>
+                    <input type="text" id="user-name" required placeholder="Ej. Juan Pérez" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">¿Qué carrera deseas estudiar hoy?</label>
+                    <select id="user-career" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white">
+                        <option value="Ingeniería de Software e IA">Ingeniería de Software e Inteligencia Artificial</option>
+                        <option value="Ciencia de Datos y Analítica">Ciencia de Datos y Analítica Avanzada</option>
+                        <option value="Diseño Digital y UX/UI">Diseño Digital y Experiencia de Usuario (UX/UI)</option>
+                        <option value="Marketing Digital y Negocios">Marketing Digital y Negocios Online</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-200 hover:shadow-none transform hover:-translate-y-0.5 cursor-pointer">
+                    Comenzar a Estudiar Gratis
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 2: PANEL PRINCIPAL (DASHBOARD) -->
+    <div id="main-dashboard" class="hidden flex-grow flex flex-col">
+        <!-- Barra de navegación superior -->
+        <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4 transition-all id="nav-header"">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🎓</span>
+                <h2 class="text-xl font-bold tracking-tight" id="dashboard-logo">EduCasa <span class="text-blue-600">Campus</span></h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Modo Oscuro -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer text-xl" title="Cambiar Tema" id="theme-btn">
+                    🌙
+                </button>
+                <!-- Racha -->
+                <div class="flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-xl font-bold text-sm border border-orange-100">
+                    🔥 <span id="streak-count">1</span> Día de Racha
+                </div>
+                <!-- XP -->
+                <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl font-bold text-sm border border-emerald-100">
+                    ✨ <span id="xp-count">0</span> XP
+                </div>
+                <!-- Nombre de Usuario -->
+                <span id="display-name" class="font-semibold text-slate-700 bg-slate-100 px-4 py-1.5 rounded-xl">Estudiante</span>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <main class="flex-grow p-6 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Columna Izquierda: Plan de Estudios e Interfaz de Clases -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Tarjeta de Bienvenida a la Carrera -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 rounded-2xl shadow-md">
+                    <span class="bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Matrícula Activa</span>
+                    <h3 id="display-career" class="text-2xl font-bold mt-2">Carrera</h3>
+                    <p class="text-blue-100 text-sm mt-1">Completa todos los módulos prácticos para obtener tu certificación oficial.</p>
+                    
+                    <!-- Barra de Progreso Global -->
+                    <div class="mt-5">
+                        <div class="flex justify-between text-xs font-medium mb-1.5 text-blue-100">
+                            <span>Progreso de la carrera</span>
+                            <span id="progress-text" class="font-bold">0% Completado</span>
+                        </div>
+                        <div class="w-full bg-white/20 rounded-full h-3 overflow-hidden">
+                            <div id="progress-bar" class="bg-white h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reproductor de Clases Interactiva (Simulador de Contenido) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" id="class-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wide text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md" id="current-module-badge">Módulo 1</span>
+                        <span class="text-xs text-slate-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span> Servidor Confiable (Clase en vivo diferida)</span>
+                    </div>
+                    <h4 id="class-title" class="text-xl font-bold text-slate-900 mb-3">Introducción al Entorno de Trabajo</h4>
+                    
+                    <!-- Contenedor del video ficticio / Zona interactiva -->
+                    <div class="bg-slate-900 rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 text-white relative overflow-hidden group shadow-inner mb-4">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-20 filter blur-sm" style="background-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80')"></div>
+                        <div class="relative z-10 space-y-3">
+                            <span class="text-5xl block transform group-hover:scale-110 transition-transform duration-300">📖</span>
+                            <p id="class-description" class="text-slate-300 max-w-md text-sm">Cargando material educativo oficial optimizado...</p>
+                            <span class="inline-block bg-white/10 text-xs px-3 py-1 rounded-full text-slate-300">Material Gratuito Sin Anuncios</span>
+                        </div>
+                    </div>
+
+                    <!-- Notas del Profesor -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6 transition-all" id="notes-box">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Notas Clave del Profesor</h5>
+                        <p id="teacher-notes" class="text-xs text-slate-600 leading-relaxed">Conceptos esenciales y mejores prácticas para el mercado laboral actual.</p>
+                    </div>
+
+                    <!-- Acción -->
+                    <button id="complete-class-btn" onclick="completeCurrentClass()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition-all text-center flex items-center justify-center gap-2 cursor-pointer">
+                        ✅ Marcar Clase como Completada (+250 XP)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Gamificación, Examen y Certificado -->
+            <div class="space-y-6">
+                <!-- Logros y Medallas -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" id="badge-card">
+                    <h4 class="text-md font-bold text-slate-900 mb-4 flex items-center gap-2">🏅 Tus Medallas Desbloqueadas</h4>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div id="badge-1" class="p-3 bg-slate-50 rounded-xl border border-slate-100 transition-all opacity-40">
+                            <div class="text-2xl mb-1 filter grayscale" id="badge-icon-1">🚀</div>
+                            <span class="text-[10px] font-bold block text-slate-700">Primer Paso</span>
+                        </div>
+                        <div id="badge-2" class="p-3 bg-slate-50 rounded-xl border border-slate-100 transition-all opacity-40">
+                            <div class="text-2xl mb-1 filter grayscale" id="badge-icon-2">🔥</div>
+                            <span class="text-[10px] font-bold block text-slate-700">Constancia</span>
+                        </div>
+                        <div id="badge-3" class="p-3 bg-slate-50 rounded-xl border border-slate-100 transition-all opacity-40">
+                            <div class="text-2xl mb-1 filter grayscale" id="badge-icon-3">🎓</div>
+                            <span class="text-[10px] font-bold block text-slate-700">Graduado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULADOR DE EXAMEN -->
+                <div id="exam-card" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hidden transition-all">
+                    <div class="flex items-center gap-2 mb-3 text-amber-600 font-bold text-sm">
+                        <span>📝</span> EXAMEN DE CERTIFICACIÓN
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900 mb-4" id="exam-question">Pregunta del examen aquí</h4>
+                    
+                    <div class="space-y-2.5" id="exam-options">
+                        <!-- Opciones dinámicas -->
+                    </div>
+                    
+                    <button onclick="submitExamAnswer()" id="submit-answer-btn" class="w-full mt-4 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all text-sm cursor-pointer">
+                        Enviar Respuesta
+                    </button>
+                    <p id="exam-feedback" class="mt-3 text-xs font-semibold text-center hidden"></p>
+                </div>
+
+                <!-- ÁREA DE GRADUACIÓN Y CERTIFICADO -->
+                <div id="certificate-card" class="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl shadow-sm text-center hidden animate-bounce">
+                    <span class="text-4xl block mb-2">🎉</span>
+                    <h4 class="text-lg font-bold text-emerald-900">¡Felicidades, te has graduado!</h4>
+                    <p class="text-xs text-emerald-700 mt-1 mb-4">Has cubierto satisfactoriamente todas las competencias requeridas.</p>
+                    <button onclick="generateCertificatePDF()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-emerald-200 text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        📥 Descargar Diploma Certificado (PDF Ficticio)
+                    </button>
+                </div>
+
+                <!-- Soporte y Consejos de Optimización de Estudio -->
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl">
+                    <h5 class="text-xs font-bold text-indigo-900 flex items-center gap-1.5 mb-1">💡 Consejo para estudiar en casa</h5>
+                    <p class="text-xs text-indigo-700 leading-relaxed">Elimina las notificaciones de tu celular por los próximos 25 minutos. El aprendizaje enfocado duplica la retención a largo plazo.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script de Lógica de la Aplicación -->
+    <script>
+        // Base de Datos Estructural de Carreras (Optimizada y Ligera)
+        const careersData = {
+            "Ingeniería de Software e IA": [
+                { title: "Principios de Algoritmos y Lógica de Programación", desc: "Aprende cómo piensan las computadoras y domina las estructuras lógicas esenciales.", notes: "Dato clave: Los algoritmos eficientes reducen costos de servidores en producciones masivas." },
+                { title: "Desarrollo Frontend Moderno e Interfaces Web", desc: "Construye vistas espectaculares utilizando estándares semánticos modernos y optimizados.", notes: "Regla de oro: Una web que tarda más de 3 segundos en cargar pierde al 50% de los usuarios." },
+                { title: "Integración de Modelos de Inteligencia Artificial", desc: "Aconecta prompts, automatiza respuestas y consume APIs avanzadas de lenguaje natural.", notes: "Estrategia: Diseña sistemas modulares que puedan cambiar de proveedor de IA con una sola línea de código." }
+            ],
+            "Ciencia de Datos y Analítica": [
+                { title: "Fundamentos de Estadística Descriptiva", desc: "Aprende a resumir e interpretar grandes conjuntos de datos de forma clara.", notes: "Importante: La mediana es más confiable que el promedio cuando existen valores extremos." },
+                { title: "Manipulación de Datos Eficiente", desc: "Limpia, filtra y transforma bases de datos desordenadas en información estructurada.", notes: "Práctica recomendada: Siempre verifica y documenta cómo manejas los registros nulos o faltantes." },
+                { title: "Visualización de Datos e Historias de Impacto", desc: "Crea cuadros de mando interactivos que ayuden a directivos a tomar decisiones clave.", notes: "Secreto técnico: Un buen gráfico debe entenderse en menos de 5 segundos sin leer explicaciones." }
+            ],
+            "Diseño Digital y UX/UI": [
+                { title: "Fundamentos del Diseño de Experiencia de Usuario", desc: "Descubre cómo navegan las personas y cómo empatizar con sus necesidades reales.", notes: "Principio UX: El usuario no lee las pantallas a detalle, las escanea visualmente en forma de 'F'." },
+                { title: "Arquitectura de la Información y Wireframes", desc: "Estructura el contenido de aplicaciones móviles antes de aplicar colores o fuentes.", notes: "Estudio clave: Simplificar un flujo de registro de 4 a 2 pasos aumenta las conversiones un 30%." },
+                { title: "Sistemas de Diseño Avanzados y Prototipado", desc: "Crea componentes reutilizables y microinteracciones de alta fidelidad.", notes: "Tip de experto: El uso consistente de espaciados fijos crea interfaces visualmente armoniosas." }
+            ],
+            "Marketing Digital y Negocios": [
+                { title: "Estrategia de Contenidos y SEO Orgánico", desc: "Posiciona tu marca en los primeros lugares de búsqueda sin pagar publicidad.", notes: "Factor SEO: El contenido de alto valor y resolver la intención de búsqueda real supera a las palabras clave repetitivas." },
+                { title: "Pauta Digital y Modelos de Conversión", desc: "Diseña campañas pagadas de alto rendimiento analizando el costo de adquisición.", notes: "Métrica vital: El Retorno de Inversión (ROI) debe ser siempre positivo para sostener la inversión." },
+                { title: "Automatización de Ventas y Embudos de Conversión", desc: "Configura flujos automatizados de correo electrónico que conviertan prospectos en clientes.", notes: "Fórmula ganadora: Segmenta las listas de correo según los intereses explícitos demostrados por el usuario." }
+            ]
+        };
+
+        // Exámenes Finales Ficticios por Carrera
+        const examsData = {
+            "Ingeniería de Software e IA": {
+                q: "¿Cuál es la principal ventaja de utilizar un algoritmo con menor complejidad temporal?",
+                options: ["A) Ocupa más espacio en el disco duro.", "B) Se ejecuta en menos tiempo consumiendo menos procesador.", "C) Hace que el diseño visual sea más colorido."],
+                correct: 1
+            },
+            "Ciencia de Datos y Analítica": {
+                q: "Si un conjunto de datos tiene valores extremadamente altos que distorsionan el promedio, ¿qué métrica es mejor usar?",
+                options: ["A) La Mediana", "B) La Media Aritmética", "C) La Suma total"],
+                correct: 0
+            },
+            "Diseño Digital y UX/UI": {
+                q: "¿Qué describe mejor el patrón de lectura en 'F' de un usuario en la web?",
+                options: ["A) Que leen todo el texto de abajo hacia arriba.", "B) Que escanean las partes superiores e izquierdas buscando palabras clave rápido.", "C) Que solo miran las imágenes de las esquinas."],
+                correct: 1
+            },
+            "Marketing Digital y Negocios": {
+                q: "¿Qué significa que una campaña tenga un ROI positivo?",
+                options: ["A) Que los ingresos generados superan al dinero invertido.", "B) Que la página web cargó más lento de lo normal.", "C) Que ganaste seguidores pero perdiste dinero."],
+                correct: 0
+            }
+        };
+
+        // Estado Global de la App
+        let state = {
+            username: "",
+            career: "",
+            currentClassIndex: 0,
+            xp: 0,
+            streak: 1,
+            isDarkMode: false,
+            examAnswerSelected: null
+        };
+
+        // Registro Inicial
+        function registerUser(e) {
+            e.preventDefault();
+            state.username = document.getElementById('user-name').value.trim();
+            state.career = document.getElementById('user-career').value;
+
+            // Renderizar datos en el Dashboard
+            document.getElementById('display-name').innerText = state.username;
+            document.getElementById('display-career').innerText = state.career;
+
+            // Ocultar pantalla bienvenida, mostrar Dashboard
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-dashboard').classList.remove('hidden');
+
+            loadClass();
+        }
+
+        // Cargar Clase Actual basada en el Índice
+        function loadClass() {
+            const classes = careersData[state.career];
+            
+            if (state.currentClassIndex < classes.length) {
+                const currentClass = classes[state.currentClassIndex];
+                document.getElementById('current-module-badge').innerText = `Módulo ${state.currentClassIndex + 1}`;
+                document.getElementById('class-title').innerText = currentClass.title;
+                document.getElementById('class-description').innerText = currentClass.desc;
+                document.getElementById('teacher-notes').innerText = currentClass.notes;
+                document.getElementById('complete-class-btn').style.display = "block";
+            } else {
+                // Se terminaron las clases regulares -> Activar Examen Final
+                document.getElementById('class-title').innerText = "🎉 ¡Plan de Clases Completado!";
+                document.getElementById('class-description').innerText = "Has revisado todos los temas teóricos. Estás listo para tu evaluación final de carrera.";
+                document.getElementById('teacher-notes').innerText = "Repasa tus anotaciones antes de enviar la respuesta del examen en la columna de la derecha.";
+                document.getElementById('complete-class-btn').style.display = "none";
+                
+                showExam();
+            }
+            updateProgressBar();
+        }
+
+        // Marcar Clase como Completada
+        function completeCurrentClass() {
+            state.xp += 250;
+            document.getElementById('xp-count').innerText = state.xp;
+            
+            state.currentClassIndex++;
+            
+            // Evaluar Medalla 1 (Primer paso al terminar módulo 1)
+            if (state.currentClassIndex >= 1) unlockBadge(1);
+            // Evaluar Medalla 2 (Constancia al avanzar más del 50%)
+            if (state.currentClassIndex >= Math.ceil(careersData[state.career].length / 2)) unlockBadge(2);
+
+            loadClass();
+        }
+
+        // Actualizar Indicadores de Progreso Visual
+        function updateProgressBar() {
+            const totalClasses = careersData[state.career].length;
+            // El examen cuenta como el paso final para llegar al 100%
+            let percentage = Math.round((state.currentClassIndex / totalClasses) * 90);
+            
+            if (state.currentClassIndex >= totalClasses) {
+                percentage = 90; // Bloqueado en 90% hasta aprobar examen
+            }
+
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `${percentage}% Completado`;
+        }
+
+        // Activar Bloque de Examen
+        function showExam() {
+            const exam = examsData[state.career];
+            document.getElementById('exam-question').innerText = exam.q;
+            
+            const optionsContainer = document.getElementById('exam-options');
+            optionsContainer.innerHTML = ""; // Limpiar
+            
+            exam.options.forEach((opt, idx) => {
+                const button = document.createElement('button');
+                button.className = "w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all font-medium text-xs cursor-pointer block option-btn";
+                button.innerText = opt;
+                button.onclick = () => selectOption(idx, button);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('exam-card').classList.remove('hidden');
+        }
+
+        // Selección de Opción del Examen
+        function selectOption(idx, btnElement) {
+            state.examAnswerSelected = idx;
+            // Limpiar estilos anteriores
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50');
+                btn.classList.add('border-slate-200');
+            });
+            // Aplicar estilo seleccionado
+            btnElement.classList.remove('border-slate-200');
+            btnElement.classList.add('border-blue-500', 'bg-blue-50');
+        }
+
+        // Enviar y Validar Respuesta del Examen
+        function submitExamAnswer() {
+            if (state.examAnswerSelected === null) {
+                alert("Por favor, selecciona una respuesta antes de continuar.");
+                return;
+            }
+
+            const exam = examsData[state.career];
+            const feedback = document.getElementById('exam-feedback');
+            feedback.classList.remove('hidden');
+
+            if (state.examAnswerSelected === exam.correct) {
+                feedback.innerText = "¡Excelente! Respuesta correcta.";
+                feedback.className = "mt-3 text-xs font-bold text-center text-emerald-600";
+                
+                // Concluir carrera al 100%
+                document.getElementById('progress-bar').style.width = `100%`;
+                document.getElementById('progress-text').innerText = `100% ¡Graduado!`;
+                
+                unlockBadge(3); // Medalla de Graduado
+                
+                document.getElementById('submit-answer-btn').disabled = true;
+                document.getElementById('submit-answer-btn').classList.add('opacity-50', 'cursor-not-allowed');
+                
+                // Mostrar Bloque de Descarga de Diploma
+                document.getElementById('certificate-card').classList.remove('hidden');
+            } else {
+                feedback.innerText = "Respuesta incorrecta. Repasa las notas e inténtalo de nuevo.";
+                feedback.className = "mt-3 text-xs font-bold text-center text-rose-500";
+            }
+        }
+
+        // Desbloquear Medallas Visualmente
+        function unlockBadge(id) {
+            const badge = document.getElementById(`badge-${id}`);
+            const icon = document.getElementById(`badge-icon-${id}`);
+            if (badge && icon) {
+                badge.classList.remove('opacity-40', 'bg-slate-50', 'border-slate-100');
+                badge.classList.add('opacity-100', 'bg-amber-50', 'border-amber-200', 'scale-105 shadow-sm');
+                icon.classList.remove('filter', 'grayscale');
+            }
+        }
+
+        // Alternar Modo Oscuro Eficiente (Sin librerías pesadas)
+        function toggleDarkMode() {
+            state.isDarkMode = !state.isDarkMode;
+            document.body.classList.toggle('dark-mode', state.isDarkMode);
+            
+            // Elementos clave a cambiar color
+            const textCards = ['welcome-card', 'nav-header', 'class-card', 'badge-card', 'exam-card', 'notes-box'];
+            textCards.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.toggle('dark-card', state.isDarkMode);
+            });
+
+            document.getElementById('theme-btn').innerText = state.isDarkMode ? "☀️" : "🌙";
+        }
+
+        // Simulación de Descarga de Certificado (Generación Client-Side limpia sin librerías externas pesadas)
+        function generateCertificatePDF() {
+            // Simulador optimizado de guardado/impresión limpio estructurado
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Diploma EduCasa - ${state.username}</title>
+                    <style>
+                        body { font-family: 'Courier New', Courier, monospace; text-align: center; padding: 50px; border: 20px double #065f46; background-color: #f3fbf7; color: #065f46; }
+                        h1 { font-size: 42px; margin-bottom: 10px; }
+                        h2 { font-size: 24px; font-weight: normal; margin-bottom: 50px; }
+                        .name { font-size: 32px; font-weight: bold; text-decoration: underline; color: #111827; }
+                        .career { font-size: 28px; font-weight: bold; margin-top: 20px; color: #1e3a8a; }
+                        .meta { margin-top: 60px; font-size: 14px; color: #374151; }
+                        .stamp { font-size: 60px; margin-top: 30px; }
+                        @media print { body { padding: 20px; border-width: 10px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="stamp">🎓</div>
+                    <h1>EDUCASA CAMPUS</h1>
+                    <h2>Certificado de Finalización de Estudios</h2>
+                    <p>Otorgado con honor y reconocimiento a:</p>
+                    <p class="name">${state.username}</p>
+                    <p>Por haber cursado, comprendido y aprobado el programa académico interactivo de:</p>
+                    <p class="career">${state.career}</p>
+                    <p class="meta">Emitido de forma gratuita, segura y optimizada desde la comodidad de casa.<br>Código de Verificación Único: EDC-${Math.floor(Math.random()*900000)+100000}</p>
+                    <br><br>
+                    <p><em>"El aprendizaje constante es la llave de la libertad laboral."</em></p>
+                    <script>window.print();<\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+    </script>
+</body>
+</html>
